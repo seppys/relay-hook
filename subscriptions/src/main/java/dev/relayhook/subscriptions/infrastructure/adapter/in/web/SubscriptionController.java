@@ -1,0 +1,70 @@
+package dev.relayhook.subscriptions.infrastructure.adapter.in.web;
+
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import dev.relayhook.subscriptions.application.port.in.CreateSubscriptionUseCase;
+import dev.relayhook.subscriptions.application.port.in.DeleteSubscriptionUseCase;
+import dev.relayhook.subscriptions.application.port.in.GetSubscriptionUseCase;
+import dev.relayhook.subscriptions.application.port.in.ListClientSubscriptionsUseCase;
+import dev.relayhook.subscriptions.domain.model.Subscription;
+import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.CreateSubscriptionRequest;
+import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.SubscriptionResponse;
+
+@RestController
+@RequestMapping("/subscriptions")
+class SubscriptionController {
+
+    private final CreateSubscriptionUseCase createUseCase;
+    private final GetSubscriptionUseCase getUseCase;
+    private final ListClientSubscriptionsUseCase listUseCase;
+    private final DeleteSubscriptionUseCase deleteUseCase;
+
+    SubscriptionController(CreateSubscriptionUseCase createUseCase,
+                           GetSubscriptionUseCase getUseCase,
+                           ListClientSubscriptionsUseCase listUseCase,
+                           DeleteSubscriptionUseCase deleteUseCase) {
+        this.createUseCase = createUseCase;
+        this.getUseCase = getUseCase;
+        this.listUseCase = listUseCase;
+        this.deleteUseCase = deleteUseCase;
+    }
+
+    @PostMapping
+    ResponseEntity<SubscriptionResponse> create(@RequestBody CreateSubscriptionRequest request) {
+        Subscription created = createUseCase.create(request.clientId(), request.url(), request.eventTypes());
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(SubscriptionResponse.from(created));
+    }
+
+    @GetMapping("/{id}")
+    SubscriptionResponse getById(@PathVariable UUID id) {
+        return SubscriptionResponse.from(getUseCase.getById(id));
+    }
+
+    @GetMapping
+    List<SubscriptionResponse> listByClient(@RequestParam String clientId) {
+        return listUseCase.listByClient(clientId).stream().map(SubscriptionResponse::from).toList();
+    }
+
+    @DeleteMapping("/{id}")
+    ResponseEntity<Void> delete(@PathVariable UUID id) {
+        deleteUseCase.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}

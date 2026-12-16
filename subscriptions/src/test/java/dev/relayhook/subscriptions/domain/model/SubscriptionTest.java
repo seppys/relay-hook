@@ -1,0 +1,61 @@
+package dev.relayhook.subscriptions.domain.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+class SubscriptionTest {
+
+    @Test
+    void createGeneratesId() {
+        Subscription s = Subscription.create("client-1", "https://example.com/hook", Set.of("order.created"));
+
+        assertThat(s.getId()).isNotNull();
+        assertThat(s.getClientId()).isEqualTo("client-1");
+        assertThat(s.getUrl()).isEqualTo("https://example.com/hook");
+    }
+
+    @Test
+    void createFailsWithInvalidUrl() {
+        assertThatThrownBy(() -> Subscription.create("client-1", "not-a-url", Set.of("order.created")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Subscription.create("client-1", "ftp://example.com", Set.of("order.created")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Subscription.create("client-1", null, Set.of("order.created")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void createFailsWithoutEventTypes() {
+        assertThatThrownBy(() -> Subscription.create("client-1", "https://example.com", Set.of()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void createFailsWithoutClientId() {
+        assertThatThrownBy(() -> Subscription.create(" ", "https://example.com", Set.of("order.created")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void listensToOnlySubscribedTypes() {
+        Subscription s = Subscription.create("client-1", "https://example.com", Set.of("order.created"));
+
+        assertThat(s.listensTo("order.created")).isTrue();
+        assertThat(s.listensTo("order.deleted")).isFalse();
+    }
+
+    @Test
+    void changingOriginalSetDoesNotAffectSubscription() {
+        Set<String> types = new HashSet<>(Set.of("order.created"));
+        Subscription s = Subscription.create("client-1", "https://example.com", types);
+
+        types.add("order.deleted");
+
+        assertThat(s.listensTo("order.deleted")).isFalse();
+    }
+}
