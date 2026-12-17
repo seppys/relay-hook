@@ -43,7 +43,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('201 Created', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('subscriptionId', pm.response.json().id);"
+                  "pm.test('returns the signing secret', () => pm.expect(pm.response.json().signingSecret).to.have.lengthOf(64));",
+                  "pm.collectionVariables.set('subscriptionId', pm.response.json().id);",
+                  "pm.collectionVariables.set('signingSecret', pm.response.json().signingSecret);"
                 ]
               }
             }
@@ -105,6 +107,102 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Find subscriptions by event type (internal)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/internal/subscriptions?eventType=order.created",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "subscriptions"
+              ],
+              "query": [
+                {
+                  "key": "eventType",
+                  "value": "order.created"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('does not expose the secret', () => pm.response.json().forEach(s => pm.expect(s).to.not.have.property('signingSecret')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get signing secret (internal)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/internal/subscriptions/{{subscriptionId}}/signing-secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "subscriptions",
+                "{{subscriptionId}}",
+                "signing-secret"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('matches the secret returned on creation', () => pm.expect(pm.response.json().signingSecret).to.eql(pm.collectionVariables.get('signingSecret')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get signing secret of unknown subscription (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/internal/subscriptions/00000000-0000-0000-0000-000000000000/signing-secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "subscriptions",
+                "00000000-0000-0000-0000-000000000000",
+                "signing-secret"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
                 ]
               }
             }
@@ -409,6 +507,10 @@
     },
     {
       "key": "subscriptionId",
+      "value": ""
+    },
+    {
+      "key": "signingSecret",
       "value": ""
     },
     {
