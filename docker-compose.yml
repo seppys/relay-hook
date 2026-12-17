@@ -64,5 +64,21 @@ services:
       postgres:
         condition: service_healthy
 
+  dispatcher:
+    build:
+      context: .
+      dockerfile: dispatcher/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/relayhook
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DISPATCHER_SUBSCRIPTIONS_BASE_URL: http://subscriptions:8083
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      subscriptions:
+        condition: service_started
+
 volumes:
   pgdata:
