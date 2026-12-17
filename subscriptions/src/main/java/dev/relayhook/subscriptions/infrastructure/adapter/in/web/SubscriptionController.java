@@ -21,6 +21,7 @@ import dev.relayhook.subscriptions.application.port.in.GetSubscriptionUseCase;
 import dev.relayhook.subscriptions.application.port.in.ListClientSubscriptionsUseCase;
 import dev.relayhook.subscriptions.domain.model.Subscription;
 import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.CreateSubscriptionRequest;
+import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.CreatedSubscriptionResponse;
 import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.SubscriptionResponse;
 
 @RestController
@@ -43,13 +44,13 @@ class SubscriptionController {
     }
 
     @PostMapping
-    ResponseEntity<SubscriptionResponse> create(@RequestBody CreateSubscriptionRequest request) {
+    ResponseEntity<CreatedSubscriptionResponse> create(@RequestBody CreateSubscriptionRequest request) {
         Subscription created = createUseCase.create(request.clientId(), request.url(), request.eventTypes());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(created.getId())
                 .toUri();
-        return ResponseEntity.created(location).body(SubscriptionResponse.from(created));
+        return ResponseEntity.created(location).body(CreatedSubscriptionResponse.from(created));
     }
 
     @GetMapping("/{id}")

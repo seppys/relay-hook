@@ -55,6 +55,7 @@ class SubscriptionPersistenceAdapterIntegrationTest {
         assertThat(found.getClientId()).isEqualTo("client-1");
         assertThat(found.getUrl()).isEqualTo("https://example.com/hook");
         assertThat(found.getEventTypes()).containsExactlyInAnyOrder("order.created", "order.paid");
+        assertThat(found.getSigningSecret()).isEqualTo(saved.getSigningSecret());
     }
 
     @Test

@@ -37,4 +37,7 @@ class SubscriptionEntity {
     @CollectionTable(name = "subscription_event_type", joinColumns = @JoinColumn(name = "subscription_id"))
     @Column(name = "event_type", nullable = false)
     private Set<String> eventTypes = new HashSet<>();
+
+    @Column(name = "signing_secret", nullable = false)
+    private String signingSecret;
 }

@@ -45,10 +45,10 @@ class SubscriptionPersistenceAdapter implements SubscriptionRepository {
     }
 
     private SubscriptionEntity toEntity(Subscription s) {
-        return new SubscriptionEntity(s.getId(), s.getClientId(), s.getUrl(), s.getEventTypes());
+        return new SubscriptionEntity(s.getId(), s.getClientId(), s.getUrl(), s.getEventTypes(), s.getSigningSecret());
     }
 
     private Subscription toDomain(SubscriptionEntity e) {
-        return Subscription.restore(e.getId(), e.getClientId(), e.getUrl(), e.getEventTypes());
+        return Subscription.restore(e.getId(), e.getClientId(), e.getUrl(), e.getEventTypes(), e.getSigningSecret());
     }
 }

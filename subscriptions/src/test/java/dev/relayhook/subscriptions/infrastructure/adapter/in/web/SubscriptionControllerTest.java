@@ -60,7 +60,8 @@ class SubscriptionControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "http://localhost/subscriptions/" + created.getId()))
                 .andExpect(jsonPath("$.id").value(created.getId().toString()))
-                .andExpect(jsonPath("$.clientId").value("client-1"));
+                .andExpect(jsonPath("$.clientId").value("client-1"))
+                .andExpect(jsonPath("$.signingSecret").value(created.getSigningSecret()));
     }
 
     @Test
@@ -83,7 +84,8 @@ class SubscriptionControllerTest {
 
         mockMvc.perform(get("/subscriptions/{id}", s.getId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.url").value("https://example.com/hook"));
+                .andExpect(jsonPath("$.url").value("https://example.com/hook"))
+                .andExpect(jsonPath("$.signingSecret").doesNotExist());
     }
 
     @Test
