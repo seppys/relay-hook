@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY contracts/pom.xml contracts/pom.xml
@@ -10,7 +10,7 @@ RUN mvn -B -q -pl ingest -am dependency:go-offline
 COPY ingest/src ingest/src
 RUN mvn -B -q -pl ingest -am package -DskipTests
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /build/ingest/target/ingest-*.jar app.jar
 EXPOSE 8082
