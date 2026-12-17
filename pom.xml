@@ -26,6 +26,7 @@
     <module>contracts</module>
     <module>subscriptions</module>
     <module>ingest</module>
+    <module>dispatcher</module>
   </modules>
 
   <dependencyManagement>

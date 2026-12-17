@@ -1,0 +1,40 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: dispatcher
+  datasource:
+    url: jdbc:postgresql://localhost:5432/relayhook
+    username: relay
+    password: relay
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: dispatcher
+  flyway:
+    schemas: dispatcher
+    default-schema: dispatcher
+  kafka:
+    bootstrap-servers: localhost:9094
+    consumer:
+      group-id: dispatcher
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+dispatcher:
+  kafka:
+    events-topic: events.accepted
+  delivery:
+    poll-interval-ms: 1000
+    batch-size: 50
+    max-attempts: 5
+  http:
+    timeout-ms: 5000
+  subscriptions:
+    base-url: http://localhost:8083
+    timeout-ms: 3000
