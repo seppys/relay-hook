@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import dev.relayhook.subscriptions.application.port.in.CreateSubscriptionUseCase;
 import dev.relayhook.subscriptions.application.port.in.DeleteSubscriptionUseCase;
+import dev.relayhook.subscriptions.application.port.in.FindSubscriptionsByEventTypeUseCase;
 import dev.relayhook.subscriptions.application.port.in.GetSubscriptionUseCase;
 import dev.relayhook.subscriptions.application.port.in.ListClientSubscriptionsUseCase;
 import dev.relayhook.subscriptions.application.port.out.SubscriptionRepository;
@@ -16,6 +17,7 @@ public class SubscriptionService implements
         CreateSubscriptionUseCase,
         DeleteSubscriptionUseCase,
         GetSubscriptionUseCase,
+        FindSubscriptionsByEventTypeUseCase,
         ListClientSubscriptionsUseCase {
     
     private final SubscriptionRepository repository;
@@ -27,6 +29,11 @@ public class SubscriptionService implements
     @Override
     public List<Subscription> listByClient(String clientId) {
         return repository.findByClientId(clientId);
+    }
+
+    @Override
+    public List<Subscription> findByEventType(String eventType) {
+        return repository.findByEventType(eventType);
     }
 
     @Override

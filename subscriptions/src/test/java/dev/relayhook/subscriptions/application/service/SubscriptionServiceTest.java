@@ -48,6 +48,16 @@ class SubscriptionServiceTest {
     }
 
     @Test
+    void findByEventTypeReturnsOnlyMatchingSubscriptions() {
+        Subscription orders = service.create("client-1", "https://example.com/hook", Set.of("order.created"));
+        service.create("client-2", "https://example.com/other", Set.of("user.created"));
+
+        List<Subscription> found = service.findByEventType("order.created");
+
+        assertThat(found).extracting(Subscription::getId).containsExactly(orders.getId());
+    }
+
+    @Test
     void getByIdFailsWhenNotFound() {
         assertThatThrownBy(() -> service.getById(UUID.randomUUID()))
                 .isInstanceOf(SubscriptionNotFoundException.class);
