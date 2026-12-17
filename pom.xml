@@ -23,6 +23,18 @@
   </properties>
 
   <modules>
+    <module>contracts</module>
     <module>subscriptions</module>
+    <module>ingest</module>
   </modules>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>dev.relayhook</groupId>
+        <artifactId>contracts</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 </project>

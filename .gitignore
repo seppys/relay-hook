@@ -24,3 +24,6 @@ logs/
 .env.*
 application-local.yml
 application-local.properties
+
+# Claude Code (notas personales)
+CLAUDE.local.md

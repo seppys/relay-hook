@@ -2,6 +2,8 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 COPY pom.xml .
+COPY contracts/pom.xml contracts/pom.xml
+COPY ingest/pom.xml ingest/pom.xml
 COPY subscriptions/pom.xml subscriptions/pom.xml
 RUN mvn -B -q -pl subscriptions dependency:go-offline
 COPY subscriptions/src subscriptions/src

@@ -1,0 +1,34 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ingest
+  datasource:
+    url: jdbc:postgresql://localhost:5432/relayhook
+    username: relay
+    password: relay
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: ingest
+  flyway:
+    schemas: ingest
+    default-schema: ingest
+  kafka:
+    bootstrap-servers: localhost:9094
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+ingest:
+  kafka:
+    events-topic: events.accepted
+  outbox:
+    poll-interval-ms: 1000
+    batch-size: 100
