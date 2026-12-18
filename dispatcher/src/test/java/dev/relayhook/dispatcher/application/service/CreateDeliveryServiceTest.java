@@ -2,6 +2,7 @@ package dev.relayhook.dispatcher.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,7 +23,7 @@ class CreateDeliveryServiceTest {
     }
 
     private CreateDeliveryService serviceWith(SubscriptionTarget... targets) {
-        return new CreateDeliveryService(repository, eventType -> List.of(targets));
+        return new CreateDeliveryService(repository, (clientId, eventType) -> List.of(targets));
     }
 
     @Test
@@ -31,7 +32,7 @@ class CreateDeliveryServiceTest {
         SubscriptionTarget second = new SubscriptionTarget(UUID.randomUUID(), "https://b.example.com/hook");
         UUID eventId = UUID.randomUUID();
 
-        serviceWith(first, second).create(eventId, "order.created", "{}");
+        serviceWith(first, second).create(eventId, UUID.randomUUID(), "order.created", "{}");
 
         assertThat(repository.findAll()).extracting(Delivery::getSubscriptionId)
                 .containsExactly(first.id(), second.id());
@@ -43,7 +44,7 @@ class CreateDeliveryServiceTest {
 
     @Test
     void createsNothingWhenNobodyIsSubscribed() {
-        serviceWith().create(UUID.randomUUID(), "order.created", "{}");
+        serviceWith().create(UUID.randomUUID(), UUID.randomUUID(), "order.created", "{}");
 
         assertThat(repository.findAll()).isEmpty();
     }
@@ -54,9 +55,23 @@ class CreateDeliveryServiceTest {
         UUID eventId = UUID.randomUUID();
         CreateDeliveryService service = serviceWith(target);
 
-        service.create(eventId, "order.created", "{}");
-        service.create(eventId, "order.created", "{}");
+        service.create(eventId, UUID.randomUUID(), "order.created", "{}");
+        service.create(eventId, UUID.randomUUID(), "order.created", "{}");
 
         assertThat(repository.findAll()).hasSize(1);
+    }
+
+    @Test
+    void looksUpSubscriptionsOfTheEventOwner() {
+        UUID clientId = UUID.randomUUID();
+        List<UUID> askedFor = new ArrayList<>();
+        CreateDeliveryService service = new CreateDeliveryService(repository, (owner, eventType) -> {
+            askedFor.add(owner);
+            return List.of();
+        });
+
+        service.create(UUID.randomUUID(), clientId, "order.created", "{}");
+
+        assertThat(askedFor).containsExactly(clientId);
     }
 }

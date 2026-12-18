@@ -37,9 +37,9 @@ class SubscriptionsHttpClient implements SubscriptionFinder, SigningSecretProvid
     }
 
     @Override
-    public List<SubscriptionTarget> findByEventType(String eventType) {
+    public List<SubscriptionTarget> findByEventType(UUID clientId, String eventType) {
         return restClient.get()
-                .uri("/internal/subscriptions?eventType={eventType}", eventType)
+                .uri("/internal/subscriptions?clientId={clientId}&eventType={eventType}", clientId, eventType)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<SubscriptionTarget>>() { });
     }

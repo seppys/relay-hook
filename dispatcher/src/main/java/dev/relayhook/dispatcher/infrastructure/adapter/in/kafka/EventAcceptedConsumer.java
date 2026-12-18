@@ -23,6 +23,6 @@ class EventAcceptedConsumer {
     @KafkaListener(topics = "${dispatcher.kafka.events-topic}")
     void onMessage(String message) throws JsonProcessingException {
         EventAccepted event = objectMapper.readValue(message, EventAccepted.class);
-        createDelivery.create(event.eventId(), event.type(), event.payload());
+        createDelivery.create(event.eventId(), event.clientId(), event.type(), event.payload());
     }
 }

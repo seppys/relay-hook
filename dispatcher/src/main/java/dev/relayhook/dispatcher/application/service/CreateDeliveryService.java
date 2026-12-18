@@ -22,8 +22,8 @@ public class CreateDeliveryService implements CreateDeliveryUseCase {
 
     @Override
     @Transactional
-    public void create(UUID eventId, String eventType, String eventPayload) {
-        for (SubscriptionTarget target : subscriptionFinder.findByEventType(eventType)) {
+    public void create(UUID eventId, UUID clientId, String eventType, String eventPayload) {
+        for (SubscriptionTarget target : subscriptionFinder.findByEventType(clientId, eventType)) {
             if (!repository.exists(eventId, target.id())) {
                 repository.save(Delivery.create(eventId, target.id(), target.url(), eventType, eventPayload));
             }

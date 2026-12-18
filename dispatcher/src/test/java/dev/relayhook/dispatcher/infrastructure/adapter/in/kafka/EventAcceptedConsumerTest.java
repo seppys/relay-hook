@@ -20,7 +20,7 @@ class EventAcceptedConsumerTest {
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
     private final List<String> received = new ArrayList<>();
     private final EventAcceptedConsumer consumer = new EventAcceptedConsumer(
-            (eventId, eventType, eventPayload) -> received.add(eventId + "|" + eventType + "|" + eventPayload),
+            (eventId, clientId, eventType, eventPayload) -> received.add(eventId + "|" + clientId + "|" + eventType + "|" + eventPayload),
             objectMapper);
 
     @Test
@@ -29,7 +29,7 @@ class EventAcceptedConsumerTest {
 
         consumer.onMessage(objectMapper.writeValueAsString(event));
 
-        assertThat(received).containsExactly(event.eventId() + "|order.created|{\"a\":1}");
+        assertThat(received).containsExactly(event.eventId() + "|" + event.clientId() + "|order.created|{\"a\":1}");
     }
 
     @Test
