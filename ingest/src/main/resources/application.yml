@@ -26,6 +26,9 @@ spring:
       properties:
         enable.idempotence: true
 
+jwt:
+  secret: jwt-secret-change-me-at-least-32-bytes-long
+
 ingest:
   kafka:
     events-topic: events.accepted

@@ -1,9 +1,12 @@
 package dev.relayhook.ingest.infrastructure.adapter.in.web;
 
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -29,7 +32,8 @@ class EventController {
     }
 
     @PostMapping
-    ResponseEntity<EventResponse> accept(@RequestHeader("Idempotency-Key") String idempotencyKey,
+    ResponseEntity<EventResponse> accept(@AuthenticationPrincipal Jwt jwt,
+                                         @RequestHeader("Idempotency-Key") String idempotencyKey,
                                          @RequestBody CreateEventRequest request) {
         if (request.payload() == null || request.payload().isNull()) {
             throw new IllegalArgumentException("payload is required");
@@ -39,7 +43,7 @@ class EventController {
             throw new ResponseStatusException(HttpStatusCode.valueOf(413), "payload is too large");
         }
 
-        Event event = acceptEvent.accept(request.clientId(), request.type(), payload, idempotencyKey);
+        Event event = acceptEvent.accept(UUID.fromString(jwt.getSubject()), request.type(), payload, idempotencyKey);
         return ResponseEntity.accepted().body(EventResponse.from(event));
     }
 }

@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,14 +15,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import dev.relayhook.ingest.application.port.in.AcceptEventUseCase;
 import dev.relayhook.ingest.domain.model.Event;
+import dev.relayhook.ingest.infrastructure.config.SecurityConfig;
 
 @WebMvcTest(EventController.class)
+@Import(SecurityConfig.class)
 class EventControllerTest {
 
     private static final UUID CLIENT_ID = UUID.randomUUID();
@@ -32,8 +37,12 @@ class EventControllerTest {
     @MockitoBean
     private AcceptEventUseCase acceptEvent;
 
+    private RequestPostProcessor authenticated() {
+        return jwt().jwt(token -> token.subject(CLIENT_ID.toString()));
+    }
+
     private String body(String payload) {
-        return "{\"clientId\":\"" + CLIENT_ID + "\",\"type\":\"order.created\",\"payload\":" + payload + "}";
+        return "{\"type\":\"order.created\",\"payload\":" + payload + "}";
     }
 
     @Test
@@ -42,6 +51,7 @@ class EventControllerTest {
         given(acceptEvent.accept(any(), any(), any(), any())).willReturn(event);
 
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .header("Idempotency-Key", "key-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("{\"orderId\":42}")))
@@ -51,11 +61,35 @@ class EventControllerTest {
     }
 
     @Test
+    void acceptTakesTheClientFromTheToken() throws Exception {
+        Event event = Event.create(CLIENT_ID, "order.created", "{}", "key-1");
+        given(acceptEvent.accept(any(), any(), any(), any())).willReturn(event);
+
+        mockMvc.perform(post("/events")
+                .with(authenticated())
+                .header("Idempotency-Key", "key-1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body("{}")));
+
+        verify(acceptEvent).accept(eq(CLIENT_ID), any(), any(), any());
+    }
+
+    @Test
+    void requestWithoutTokenReturns401() throws Exception {
+        mockMvc.perform(post("/events")
+                        .header("Idempotency-Key", "key-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("{}")))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void acceptPassesThePayloadAsJsonText() throws Exception {
         Event event = Event.create(CLIENT_ID, "order.created", "{\"orderId\":42}", "key-1");
         given(acceptEvent.accept(any(), any(), any(), any())).willReturn(event);
 
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .header("Idempotency-Key", "key-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("{ \"orderId\" : 42 }")));
@@ -66,6 +100,7 @@ class EventControllerTest {
     @Test
     void missingIdempotencyKeyReturns400() throws Exception {
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("{}")))
                 .andExpect(status().isBadRequest());
@@ -74,9 +109,10 @@ class EventControllerTest {
     @Test
     void missingPayloadReturns400() throws Exception {
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .header("Idempotency-Key", "key-1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"clientId\":\"" + CLIENT_ID + "\",\"type\":\"order.created\"}"))
+                        .content("{\"type\":\"order.created\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("payload is required"));
     }
@@ -86,6 +122,7 @@ class EventControllerTest {
         given(acceptEvent.accept(any(), any(), any(), any())).willThrow(new IllegalArgumentException("type is required"));
 
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .header("Idempotency-Key", "key-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("{}")))
@@ -98,6 +135,7 @@ class EventControllerTest {
         String bigPayload = "\"" + "a".repeat(300 * 1024) + "\"";
 
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .header("Idempotency-Key", "key-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(bigPayload)))
@@ -109,6 +147,7 @@ class EventControllerTest {
         given(acceptEvent.accept(any(), any(), any(), any())).willThrow(new DataIntegrityViolationException("duplicate"));
 
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .header("Idempotency-Key", "key-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body("{}")))
@@ -118,6 +157,7 @@ class EventControllerTest {
     @Test
     void malformedJsonReturns400() throws Exception {
         mockMvc.perform(post("/events")
+                        .with(authenticated())
                         .header("Idempotency-Key", "key-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{not json"))
