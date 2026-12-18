@@ -1,9 +1,12 @@
 server:
   port: 8090
+  shutdown: graceful
 
 spring:
   application:
     name: gateway
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   cloud:
     gateway:
       server:
@@ -24,6 +27,16 @@ spring:
               uri: ${GATEWAY_INGEST_URL:http://localhost:8082}
               predicates:
                 - Path=/events/**
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 jwt:
   secret: jwt-secret-change-me-at-least-32-bytes-long

@@ -1,9 +1,12 @@
 server:
   port: 8083
+  shutdown: graceful
 
 spring:
   application:
     name: subscriptions
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   datasource:
     url: jdbc:postgresql://localhost:5432/relayhook
     username: relay
@@ -17,6 +20,16 @@ spring:
   flyway:
     schemas: subscriptions
     default-schema: subscriptions
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 jwt:
   secret: jwt-secret-change-me-at-least-32-bytes-long

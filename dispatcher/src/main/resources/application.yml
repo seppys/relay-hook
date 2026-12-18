@@ -1,9 +1,17 @@
 server:
   port: 8085
+  shutdown: graceful
 
 spring:
   application:
     name: dispatcher
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: 30s
   datasource:
     url: jdbc:postgresql://localhost:5432/relayhook
     username: relay
@@ -38,3 +46,13 @@ dispatcher:
   subscriptions:
     base-url: http://localhost:8083
     timeout-ms: 3000
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -178,4 +178,12 @@ class GatewayRoutingTest {
         client.get().uri("/internal/subscriptions/" + UUID.randomUUID() + "/signing-secret")
                 .exchange().expectStatus().isUnauthorized();
     }
+
+    @Test
+    void healthProbesAreOpenAndNotRouted() {
+        client.get().uri("/actuator/health/liveness").exchange().expectStatus().isOk();
+        client.get().uri("/actuator/health/readiness").exchange().expectStatus().isOk();
+
+        assertThat(received).isEmpty();
+    }
 }
