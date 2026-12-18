@@ -7,6 +7,7 @@ COPY ingest/pom.xml ingest/pom.xml
 COPY subscriptions/pom.xml subscriptions/pom.xml
 COPY dispatcher/pom.xml dispatcher/pom.xml
 COPY auth/pom.xml auth/pom.xml
+COPY gateway/pom.xml gateway/pom.xml
 RUN mvn -B -q -pl subscriptions dependency:go-offline
 COPY subscriptions/src subscriptions/src
 RUN mvn -B -q -pl subscriptions package -DskipTests

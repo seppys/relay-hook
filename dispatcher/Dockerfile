@@ -6,6 +6,7 @@ COPY ingest/pom.xml ingest/pom.xml
 COPY subscriptions/pom.xml subscriptions/pom.xml
 COPY dispatcher/pom.xml dispatcher/pom.xml
 COPY auth/pom.xml auth/pom.xml
+COPY gateway/pom.xml gateway/pom.xml
 COPY contracts/src contracts/src
 RUN mvn -B -q -pl dispatcher -am dependency:go-offline
 COPY dispatcher/src dispatcher/src
