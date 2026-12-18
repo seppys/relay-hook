@@ -27,6 +27,7 @@
     <module>subscriptions</module>
     <module>ingest</module>
     <module>dispatcher</module>
+    <module>auth</module>
   </modules>
 
   <dependencyManagement>
