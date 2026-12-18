@@ -5,6 +5,243 @@
   },
   "item": [
     {
+      "name": "auth",
+      "item": [
+        {
+          "name": "Register user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/users",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('email', 'user-' + Date.now() + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('does not return the password', () => pm.expect(pm.response.json()).to.not.have.property('passwordHash'));",
+                  "pm.collectionVariables.set('clientId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/login",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register same email again (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/users",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register with short password (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/users",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"other-{{email}}\",\n  \"password\": \"short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login with wrong password (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{authUrl}}/login",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "subscriptions",
       "item": [
         {
@@ -28,7 +265,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"url\": \"https://example.com/hook\",\n  \"eventTypes\": [\n    \"order.created\",\n    \"order.paid\"\n  ]\n}",
+              "raw": "{\n  \"url\": \"https://example.com/hook\",\n  \"eventTypes\": [\n    \"order.created\",\n    \"order.paid\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -80,23 +317,17 @@
           ]
         },
         {
-          "name": "List client subscriptions",
+          "name": "List my subscriptions",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/subscriptions?clientId={{clientId}}",
+              "raw": "{{baseUrl}}/subscriptions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "subscriptions"
-              ],
-              "query": [
-                {
-                  "key": "clientId",
-                  "value": "{{clientId}}"
-                }
               ]
             }
           },
@@ -136,6 +367,9 @@
                   "value": "order.created"
                 }
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "event": [
@@ -167,6 +401,9 @@
                 "{{subscriptionId}}",
                 "signing-secret"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "event": [
@@ -198,6 +435,9 @@
                 "00000000-0000-0000-0000-000000000000",
                 "signing-secret"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "event": [
@@ -289,7 +529,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"{{clientId}}\",\n  \"url\": \"not-a-url\",\n  \"eventTypes\": [\n    \"order.created\"\n  ]\n}",
+              "raw": "{\n  \"url\": \"not-a-url\",\n  \"eventTypes\": [\n    \"order.created\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -339,7 +579,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"{{eventClientId}}\",\n  \"type\": \"order.created\",\n  \"payload\": {\n    \"orderId\": 42,\n    \"total\": 99.9\n  }\n}",
+              "raw": "{\n  \"type\": \"order.created\",\n  \"payload\": {\n    \"orderId\": 42,\n    \"total\": 99.9\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -394,7 +634,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"{{eventClientId}}\",\n  \"type\": \"order.created\",\n  \"payload\": {\n    \"orderId\": 42,\n    \"total\": 99.9\n  }\n}",
+              "raw": "{\n  \"type\": \"order.created\",\n  \"payload\": {\n    \"orderId\": 42,\n    \"total\": 99.9\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -436,7 +676,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"{{eventClientId}}\",\n  \"type\": \"order.created\",\n  \"payload\": {\n    \"orderId\": 42,\n    \"total\": 99.9\n  }\n}",
+              "raw": "{\n  \"type\": \"order.created\",\n  \"payload\": {\n    \"orderId\": 42,\n    \"total\": 99.9\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -481,7 +721,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clientId\": \"{{eventClientId}}\",\n  \"type\": \"order.created\"\n}",
+              "raw": "{\n  \"type\": \"order.created\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -506,8 +746,20 @@
   ],
   "variable": [
     {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": "secret-pass"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
       "key": "clientId",
-      "value": "client-1"
+      "value": ""
     },
     {
       "key": "subscriptionId",
@@ -518,10 +770,6 @@
       "value": ""
     },
     {
-      "key": "eventClientId",
-      "value": "0b6f1c1e-6f6e-4a52-9f43-2d8f3c1a7e10"
-    },
-    {
       "key": "idempotencyKey",
       "value": ""
     },
@@ -529,5 +777,15 @@
       "key": "eventId",
       "value": ""
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }
