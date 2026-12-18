@@ -27,8 +27,8 @@ class InternalSubscriptionController {
     }
 
     @GetMapping
-    List<SubscriptionTargetResponse> findByEventType(@RequestParam String eventType) {
-        return findUseCase.findByEventType(eventType).stream().map(SubscriptionTargetResponse::from).toList();
+    List<SubscriptionTargetResponse> findByEventType(@RequestParam String clientId, @RequestParam String eventType) {
+        return findUseCase.findByEventType(clientId, eventType).stream().map(SubscriptionTargetResponse::from).toList();
     }
 
     @GetMapping("/{id}/signing-secret")

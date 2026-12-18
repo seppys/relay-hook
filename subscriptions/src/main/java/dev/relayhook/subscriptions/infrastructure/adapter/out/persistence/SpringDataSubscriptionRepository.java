@@ -11,6 +11,6 @@ interface SpringDataSubscriptionRepository extends JpaRepository<SubscriptionEnt
 
     List<SubscriptionEntity> findByClientId(String clientId);
 
-    @Query("select s from SubscriptionEntity s join s.eventTypes e where e = :eventType")
-    List<SubscriptionEntity> findByEventType(@Param("eventType") String eventType);
+    @Query("select s from SubscriptionEntity s join s.eventTypes e where s.clientId = :clientId and e = :eventType")
+    List<SubscriptionEntity> findByClientIdAndEventType(@Param("clientId") String clientId, @Param("eventType") String eventType);
 }

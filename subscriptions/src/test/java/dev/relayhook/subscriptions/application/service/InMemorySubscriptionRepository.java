@@ -32,9 +32,9 @@ class InMemorySubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
-    public List<Subscription> findByEventType(String eventType) {
+    public List<Subscription> findByClientIdAndEventType(String clientId, String eventType) {
         return store.values().stream()
-                .filter(s -> s.listensTo(eventType))
+                .filter(s -> s.getClientId().equals(clientId) && s.listensTo(eventType))
                 .toList();
     }
 

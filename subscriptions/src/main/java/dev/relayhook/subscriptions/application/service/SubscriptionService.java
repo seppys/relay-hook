@@ -32,8 +32,8 @@ public class SubscriptionService implements
     }
 
     @Override
-    public List<Subscription> findByEventType(String eventType) {
-        return repository.findByEventType(eventType);
+    public List<Subscription> findByEventType(String clientId, String eventType) {
+        return repository.findByClientIdAndEventType(clientId, eventType);
     }
 
     @Override

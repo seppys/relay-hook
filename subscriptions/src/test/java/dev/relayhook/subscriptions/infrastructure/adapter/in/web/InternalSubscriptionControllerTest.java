@@ -38,9 +38,9 @@ class InternalSubscriptionControllerTest {
     @Test
     void findByEventTypeReturnsIdAndUrl() throws Exception {
         Subscription s = sample();
-        given(findUseCase.findByEventType("order.created")).willReturn(List.of(s));
+        given(findUseCase.findByEventType("client-1", "order.created")).willReturn(List.of(s));
 
-        mockMvc.perform(get("/internal/subscriptions").param("eventType", "order.created"))
+        mockMvc.perform(get("/internal/subscriptions").param("clientId", "client-1").param("eventType", "order.created"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(s.getId().toString()))

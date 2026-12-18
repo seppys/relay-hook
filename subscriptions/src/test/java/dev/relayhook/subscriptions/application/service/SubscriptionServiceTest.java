@@ -48,11 +48,12 @@ class SubscriptionServiceTest {
     }
 
     @Test
-    void findByEventTypeReturnsOnlyMatchingSubscriptions() {
+    void findByEventTypeReturnsOnlyMatchingSubscriptionsOfTheClient() {
         Subscription orders = service.create("client-1", "https://example.com/hook", Set.of("order.created"));
-        service.create("client-2", "https://example.com/other", Set.of("user.created"));
+        service.create("client-1", "https://example.com/users", Set.of("user.created"));
+        service.create("client-2", "https://example.com/other", Set.of("order.created"));
 
-        List<Subscription> found = service.findByEventType("order.created");
+        List<Subscription> found = service.findByEventType("client-1", "order.created");
 
         assertThat(found).extracting(Subscription::getId).containsExactly(orders.getId());
     }

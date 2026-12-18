@@ -76,15 +76,15 @@ class SubscriptionPersistenceAdapterIntegrationTest {
     }
 
     @Test
-    void findByEventTypeReturnsSubscribedOnes() {
+    void findByClientIdAndEventTypeReturnsOnlySubscribedOnesOfTheClient() {
         adapter.save(Subscription.create("client-1", "https://example.com/a", Set.of("order.created", "order.paid")));
         adapter.save(Subscription.create("client-2", "https://example.com/b", Set.of("order.paid")));
         adapter.save(Subscription.create("client-3", "https://example.com/c", Set.of("user.created")));
 
-        List<Subscription> result = adapter.findByEventType("order.paid");
+        List<Subscription> result = adapter.findByClientIdAndEventType("client-1", "order.paid");
 
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(Subscription::getClientId).containsExactlyInAnyOrder("client-1", "client-2");
+        assertThat(result).hasSize(1);
+        assertThat(result).extracting(Subscription::getClientId).containsExactly("client-1");
     }
 
     @Test

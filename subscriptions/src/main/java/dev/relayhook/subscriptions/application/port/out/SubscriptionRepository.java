@@ -10,6 +10,6 @@ public interface SubscriptionRepository {
     Subscription save(Subscription subscription);
     Optional<Subscription> findById(UUID id);
     List<Subscription> findByClientId(String clientId);
-    List<Subscription> findByEventType(String eventType);
+    List<Subscription> findByClientIdAndEventType(String clientId, String eventType);
     void deleteById(UUID id);
 }
