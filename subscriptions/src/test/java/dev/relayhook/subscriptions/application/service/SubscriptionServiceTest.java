@@ -16,6 +16,9 @@ import dev.relayhook.subscriptions.domain.model.Subscription;
 
 class SubscriptionServiceTest {
 
+    private static final UUID CLIENT_1 = UUID.randomUUID();
+    private static final UUID CLIENT_2 = UUID.randomUUID();
+
     private InMemorySubscriptionRepository repository;
     private SubscriptionService service;
 
@@ -27,69 +30,99 @@ class SubscriptionServiceTest {
 
     @Test
     void createSavesSubscription() {
-        Subscription created = service.create("client-1", "https://example.com/hook", Set.of("order.created"));
+        Subscription created = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
 
         assertThat(repository.findById(created.getId())).isPresent();
     }
 
     @Test
     void createWithInvalidUrlFails() {
-        assertThatThrownBy(() -> service.create("client-1", "nope", Set.of("order.created")))
+        assertThatThrownBy(() -> service.create(CLIENT_1, "nope", Set.of("order.created")))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void getByIdReturnsSubscription() {
-        Subscription created = service.create("client-1", "https://example.com/hook", Set.of("order.created"));
+        Subscription created = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
 
-        Subscription found = service.getById(created.getId());
+        Subscription found = service.getById(CLIENT_1, created.getId());
 
         assertThat(found.getId()).isEqualTo(created.getId());
     }
 
     @Test
     void findByEventTypeReturnsOnlyMatchingSubscriptionsOfTheClient() {
-        Subscription orders = service.create("client-1", "https://example.com/hook", Set.of("order.created"));
-        service.create("client-1", "https://example.com/users", Set.of("user.created"));
-        service.create("client-2", "https://example.com/other", Set.of("order.created"));
+        Subscription orders = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
+        service.create(CLIENT_1, "https://example.com/users", Set.of("user.created"));
+        service.create(CLIENT_2, "https://example.com/other", Set.of("order.created"));
 
-        List<Subscription> found = service.findByEventType("client-1", "order.created");
+        List<Subscription> found = service.findByEventType(CLIENT_1, "order.created");
 
         assertThat(found).extracting(Subscription::getId).containsExactly(orders.getId());
     }
 
     @Test
     void getByIdFailsWhenNotFound() {
-        assertThatThrownBy(() -> service.getById(UUID.randomUUID()))
+        assertThatThrownBy(() -> service.getById(CLIENT_1, UUID.randomUUID()))
                 .isInstanceOf(SubscriptionNotFoundException.class);
     }
 
     @Test
     void deleteRemovesSubscription() {
-        Subscription created = service.create("client-1", "https://example.com/hook", Set.of("order.created"));
+        Subscription created = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
 
-        service.delete(created.getId());
+        service.delete(CLIENT_1, created.getId());
 
         assertThat(repository.findById(created.getId())).isEmpty();
     }
 
     @Test
     void deleteTwiceDoesNotFail() {
-        Subscription created = service.create("client-1", "https://example.com/hook", Set.of("order.created"));
-        service.delete(created.getId());
+        Subscription created = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
+        service.delete(CLIENT_1, created.getId());
 
-        assertThatCode(() -> service.delete(created.getId())).doesNotThrowAnyException();
+        assertThatCode(() -> service.delete(CLIENT_1, created.getId())).doesNotThrowAnyException();
     }
 
     @Test
     void listByClientReturnsOnlyThatClientsSubscriptions() {
-        service.create("client-1", "https://example.com/a", Set.of("order.created"));
-        service.create("client-1", "https://example.com/b", Set.of("order.created"));
-        service.create("client-2", "https://example.com/c", Set.of("order.created"));
+        service.create(CLIENT_1, "https://example.com/a", Set.of("order.created"));
+        service.create(CLIENT_1, "https://example.com/b", Set.of("order.created"));
+        service.create(CLIENT_2, "https://example.com/c", Set.of("order.created"));
 
-        List<Subscription> result = service.listByClient("client-1");
+        List<Subscription> result = service.listByClient(CLIENT_1);
 
         assertThat(result).hasSize(2);
-        assertThat(result).allMatch(s -> s.getClientId().equals("client-1"));
+        assertThat(result).allMatch(s -> s.getClientId().equals(CLIENT_1));
+    }
+
+    @Test
+    void getByIdFailsWhenTheSubscriptionBelongsToAnotherClient() {
+        Subscription created = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
+
+        assertThatThrownBy(() -> service.getById(CLIENT_2, created.getId()))
+                .isInstanceOf(SubscriptionNotFoundException.class);
+    }
+
+    @Test
+    void deleteDoesNotRemoveSubscriptionsOfAnotherClient() {
+        Subscription created = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
+
+        service.delete(CLIENT_2, created.getId());
+
+        assertThat(repository.findById(created.getId())).isPresent();
+    }
+
+    @Test
+    void getSigningSecretReturnsTheSecretOfTheSubscription() {
+        Subscription created = service.create(CLIENT_1, "https://example.com/hook", Set.of("order.created"));
+
+        assertThat(service.getSigningSecret(created.getId())).isEqualTo(created.getSigningSecret());
+    }
+
+    @Test
+    void getSigningSecretFailsWhenNotFound() {
+        assertThatThrownBy(() -> service.getSigningSecret(UUID.randomUUID()))
+                .isInstanceOf(SubscriptionNotFoundException.class);
     }
 }

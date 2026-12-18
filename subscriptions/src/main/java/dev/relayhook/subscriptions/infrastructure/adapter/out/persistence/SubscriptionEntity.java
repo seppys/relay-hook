@@ -28,7 +28,7 @@ class SubscriptionEntity {
     private UUID id;
 
     @Column(name = "client_id", nullable = false)
-    private String clientId;
+    private UUID clientId;
 
     @Column(nullable = false)
     private String url;

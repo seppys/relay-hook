@@ -9,7 +9,7 @@ import dev.relayhook.subscriptions.domain.model.Subscription;
 public interface SubscriptionRepository {
     Subscription save(Subscription subscription);
     Optional<Subscription> findById(UUID id);
-    List<Subscription> findByClientId(String clientId);
-    List<Subscription> findByClientIdAndEventType(String clientId, String eventType);
+    List<Subscription> findByClientId(UUID clientId);
+    List<Subscription> findByClientIdAndEventType(UUID clientId, String eventType);
     void deleteById(UUID id);
 }

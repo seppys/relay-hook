@@ -10,14 +10,14 @@ public class Subscription {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UUID id;
-    private final String clientId;
+    private final UUID clientId;
     private final String url;
     private final Set<String> eventTypes;
     private final String signingSecret;
 
-    private Subscription(UUID id, String clientId, String url, Set<String> eventTypes, String signingSecret) {
+    private Subscription(UUID id, UUID clientId, String url, Set<String> eventTypes, String signingSecret) {
         if (id == null) throw new IllegalArgumentException("id is required");
-        if (clientId == null || clientId.isBlank()) throw new IllegalArgumentException("clientId is required");
+        if (clientId == null) throw new IllegalArgumentException("clientId is required");
         if (!isValidUrl(url)) throw new IllegalArgumentException("url must be a valid http(s) URL");
         if (eventTypes == null || eventTypes.isEmpty()) throw new IllegalArgumentException("at least one event type is required");
         if (signingSecret == null || signingSecret.isBlank()) throw new IllegalArgumentException("signingSecret is required");
@@ -29,11 +29,11 @@ public class Subscription {
         this.signingSecret = signingSecret;
     }
 
-    public static Subscription create(String clientId, String url, Set<String> eventTypes) {
+    public static Subscription create(UUID clientId, String url, Set<String> eventTypes) {
         return new Subscription(UUID.randomUUID(), clientId, url, eventTypes, generateSigningSecret());
     }
 
-    public static Subscription restore(UUID id, String clientId, String url, Set<String> eventTypes, String signingSecret) {
+    public static Subscription restore(UUID id, UUID clientId, String url, Set<String> eventTypes, String signingSecret) {
         return new Subscription(id, clientId, url, eventTypes, signingSecret);
     }
 
@@ -58,7 +58,7 @@ public class Subscription {
     }
 
     public UUID getId() { return id; }
-    public String getClientId() { return clientId; }
+    public UUID getClientId() { return clientId; }
     public String getUrl() { return url; }
     public Set<String> getEventTypes() { return eventTypes; }
     public String getSigningSecret() { return signingSecret; }

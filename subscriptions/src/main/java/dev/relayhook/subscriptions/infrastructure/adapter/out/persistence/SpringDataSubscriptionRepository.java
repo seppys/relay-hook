@@ -9,8 +9,8 @@ import org.springframework.data.repository.query.Param;
 
 interface SpringDataSubscriptionRepository extends JpaRepository<SubscriptionEntity, UUID> {
 
-    List<SubscriptionEntity> findByClientId(String clientId);
+    List<SubscriptionEntity> findByClientId(UUID clientId);
 
     @Query("select s from SubscriptionEntity s join s.eventTypes e where s.clientId = :clientId and e = :eventType")
-    List<SubscriptionEntity> findByClientIdAndEventType(@Param("clientId") String clientId, @Param("eventType") String eventType);
+    List<SubscriptionEntity> findByClientIdAndEventType(@Param("clientId") UUID clientId, @Param("eventType") String eventType);
 }

@@ -30,12 +30,12 @@ class SubscriptionPersistenceAdapter implements SubscriptionRepository {
     }
 
     @Override
-    public List<Subscription> findByClientId(String clientId) {
+    public List<Subscription> findByClientId(UUID clientId) {
         return jpaRepository.findByClientId(clientId).stream().map(this::toDomain).toList();
     }
 
     @Override
-    public List<Subscription> findByClientIdAndEventType(String clientId, String eventType) {
+    public List<Subscription> findByClientIdAndEventType(UUID clientId, String eventType) {
         return jpaRepository.findByClientIdAndEventType(clientId, eventType).stream().map(this::toDomain).toList();
     }
 

@@ -5,13 +5,14 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -44,8 +45,9 @@ class SubscriptionController {
     }
 
     @PostMapping
-    ResponseEntity<CreatedSubscriptionResponse> create(@RequestBody CreateSubscriptionRequest request) {
-        Subscription created = createUseCase.create(request.clientId(), request.url(), request.eventTypes());
+    ResponseEntity<CreatedSubscriptionResponse> create(@AuthenticationPrincipal Jwt jwt,
+                                                          @RequestBody CreateSubscriptionRequest request) {
+        Subscription created = createUseCase.create(clientId(jwt), request.url(), request.eventTypes());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(created.getId())
@@ -54,18 +56,22 @@ class SubscriptionController {
     }
 
     @GetMapping("/{id}")
-    SubscriptionResponse getById(@PathVariable UUID id) {
-        return SubscriptionResponse.from(getUseCase.getById(id));
+    SubscriptionResponse getById(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return SubscriptionResponse.from(getUseCase.getById(clientId(jwt), id));
     }
 
     @GetMapping
-    List<SubscriptionResponse> listByClient(@RequestParam String clientId) {
-        return listUseCase.listByClient(clientId).stream().map(SubscriptionResponse::from).toList();
+    List<SubscriptionResponse> listByClient(@AuthenticationPrincipal Jwt jwt) {
+        return listUseCase.listByClient(clientId(jwt)).stream().map(SubscriptionResponse::from).toList();
     }
 
     @DeleteMapping("/{id}")
-    ResponseEntity<Void> delete(@PathVariable UUID id) {
-        deleteUseCase.delete(id);
+    ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        deleteUseCase.delete(clientId(jwt), id);
         return ResponseEntity.noContent().build();
+    }
+
+    private UUID clientId(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
     }
 }

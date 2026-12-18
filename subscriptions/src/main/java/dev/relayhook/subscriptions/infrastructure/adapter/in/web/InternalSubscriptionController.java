@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import dev.relayhook.subscriptions.application.port.in.FindSubscriptionsByEventTypeUseCase;
-import dev.relayhook.subscriptions.application.port.in.GetSubscriptionUseCase;
+import dev.relayhook.subscriptions.application.port.in.GetSigningSecretUseCase;
 import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.SigningSecretResponse;
 import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.SubscriptionTargetResponse;
 
@@ -19,20 +19,20 @@ import dev.relayhook.subscriptions.infrastructure.adapter.in.web.dto.Subscriptio
 class InternalSubscriptionController {
 
     private final FindSubscriptionsByEventTypeUseCase findUseCase;
-    private final GetSubscriptionUseCase getUseCase;
+    private final GetSigningSecretUseCase secretUseCase;
 
-    InternalSubscriptionController(FindSubscriptionsByEventTypeUseCase findUseCase, GetSubscriptionUseCase getUseCase) {
+    InternalSubscriptionController(FindSubscriptionsByEventTypeUseCase findUseCase, GetSigningSecretUseCase secretUseCase) {
         this.findUseCase = findUseCase;
-        this.getUseCase = getUseCase;
+        this.secretUseCase = secretUseCase;
     }
 
     @GetMapping
-    List<SubscriptionTargetResponse> findByEventType(@RequestParam String clientId, @RequestParam String eventType) {
+    List<SubscriptionTargetResponse> findByEventType(@RequestParam UUID clientId, @RequestParam String eventType) {
         return findUseCase.findByEventType(clientId, eventType).stream().map(SubscriptionTargetResponse::from).toList();
     }
 
     @GetMapping("/{id}/signing-secret")
     SigningSecretResponse getSigningSecret(@PathVariable UUID id) {
-        return new SigningSecretResponse(getUseCase.getById(id).getSigningSecret());
+        return new SigningSecretResponse(secretUseCase.getSigningSecret(id));
     }
 }

@@ -5,5 +5,5 @@ import java.util.UUID;
 import dev.relayhook.subscriptions.domain.model.Subscription;
 
 public interface GetSubscriptionUseCase {
-    Subscription getById(UUID id);
+    Subscription getById(UUID clientId, UUID id);
 }

@@ -25,14 +25,14 @@ class InMemorySubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
-    public List<Subscription> findByClientId(String clientId) {
+    public List<Subscription> findByClientId(UUID clientId) {
         return store.values().stream()
                 .filter(s -> s.getClientId().equals(clientId))
                 .toList();
     }
 
     @Override
-    public List<Subscription> findByClientIdAndEventType(String clientId, String eventType) {
+    public List<Subscription> findByClientIdAndEventType(UUID clientId, String eventType) {
         return store.values().stream()
                 .filter(s -> s.getClientId().equals(clientId) && s.listensTo(eventType))
                 .toList();

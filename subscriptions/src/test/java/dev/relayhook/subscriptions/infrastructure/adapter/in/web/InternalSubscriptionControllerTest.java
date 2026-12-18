@@ -12,16 +12,21 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import dev.relayhook.subscriptions.application.port.in.FindSubscriptionsByEventTypeUseCase;
-import dev.relayhook.subscriptions.application.port.in.GetSubscriptionUseCase;
+import dev.relayhook.subscriptions.application.port.in.GetSigningSecretUseCase;
 import dev.relayhook.subscriptions.domain.exception.SubscriptionNotFoundException;
 import dev.relayhook.subscriptions.domain.model.Subscription;
+import dev.relayhook.subscriptions.infrastructure.config.SecurityConfig;
 
 @WebMvcTest(InternalSubscriptionController.class)
+@Import(SecurityConfig.class)
 class InternalSubscriptionControllerTest {
+
+    private static final UUID CLIENT_ID = UUID.randomUUID();
 
     @Autowired
     private MockMvc mockMvc;
@@ -29,18 +34,20 @@ class InternalSubscriptionControllerTest {
     @MockitoBean
     private FindSubscriptionsByEventTypeUseCase findUseCase;
     @MockitoBean
-    private GetSubscriptionUseCase getUseCase;
+    private GetSigningSecretUseCase secretUseCase;
 
     private Subscription sample() {
-        return Subscription.create("client-1", "https://example.com/hook", Set.of("order.created"));
+        return Subscription.create(CLIENT_ID, "https://example.com/hook", Set.of("order.created"));
     }
 
     @Test
     void findByEventTypeReturnsIdAndUrl() throws Exception {
         Subscription s = sample();
-        given(findUseCase.findByEventType("client-1", "order.created")).willReturn(List.of(s));
+        given(findUseCase.findByEventType(CLIENT_ID, "order.created")).willReturn(List.of(s));
 
-        mockMvc.perform(get("/internal/subscriptions").param("clientId", "client-1").param("eventType", "order.created"))
+        mockMvc.perform(get("/internal/subscriptions")
+                        .param("clientId", CLIENT_ID.toString())
+                        .param("eventType", "order.created"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(s.getId().toString()))
@@ -51,7 +58,7 @@ class InternalSubscriptionControllerTest {
     @Test
     void signingSecretReturnsSecret() throws Exception {
         Subscription s = sample();
-        given(getUseCase.getById(s.getId())).willReturn(s);
+        given(secretUseCase.getSigningSecret(s.getId())).willReturn(s.getSigningSecret());
 
         mockMvc.perform(get("/internal/subscriptions/{id}/signing-secret", s.getId()))
                 .andExpect(status().isOk())
@@ -61,7 +68,7 @@ class InternalSubscriptionControllerTest {
     @Test
     void signingSecretReturns404WhenMissing() throws Exception {
         UUID id = UUID.randomUUID();
-        given(getUseCase.getById(id)).willThrow(new SubscriptionNotFoundException(id));
+        given(secretUseCase.getSigningSecret(id)).willThrow(new SubscriptionNotFoundException(id));
 
         mockMvc.perform(get("/internal/subscriptions/{id}/signing-secret", id))
                 .andExpect(status().isNotFound());

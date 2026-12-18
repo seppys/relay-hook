@@ -17,3 +17,6 @@ spring:
   flyway:
     schemas: subscriptions
     default-schema: subscriptions
+
+jwt:
+  secret: jwt-secret-change-me-at-least-32-bytes-long

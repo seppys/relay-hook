@@ -30,6 +30,10 @@ import dev.relayhook.subscriptions.domain.model.Subscription;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class SubscriptionPersistenceAdapterIntegrationTest {
 
+    private static final UUID CLIENT_1 = UUID.randomUUID();
+    private static final UUID CLIENT_2 = UUID.randomUUID();
+    private static final UUID CLIENT_3 = UUID.randomUUID();
+
     @Container
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16");
@@ -48,11 +52,11 @@ class SubscriptionPersistenceAdapterIntegrationTest {
     @Test
     void saveAndFindById() {
         Subscription saved = adapter.save(
-                Subscription.create("client-1", "https://example.com/hook", Set.of("order.created", "order.paid")));
+                Subscription.create(CLIENT_1, "https://example.com/hook", Set.of("order.created", "order.paid")));
 
         Subscription found = adapter.findById(saved.getId()).orElseThrow();
 
-        assertThat(found.getClientId()).isEqualTo("client-1");
+        assertThat(found.getClientId()).isEqualTo(CLIENT_1);
         assertThat(found.getUrl()).isEqualTo("https://example.com/hook");
         assertThat(found.getEventTypes()).containsExactlyInAnyOrder("order.created", "order.paid");
         assertThat(found.getSigningSecret()).isEqualTo(saved.getSigningSecret());
@@ -65,32 +69,32 @@ class SubscriptionPersistenceAdapterIntegrationTest {
 
     @Test
     void findByClientIdReturnsOnlyThatClient() {
-        adapter.save(Subscription.create("client-1", "https://example.com/a", Set.of("order.created")));
-        adapter.save(Subscription.create("client-1", "https://example.com/b", Set.of("order.created")));
-        adapter.save(Subscription.create("client-2", "https://example.com/c", Set.of("order.created")));
+        adapter.save(Subscription.create(CLIENT_1, "https://example.com/a", Set.of("order.created")));
+        adapter.save(Subscription.create(CLIENT_1, "https://example.com/b", Set.of("order.created")));
+        adapter.save(Subscription.create(CLIENT_2, "https://example.com/c", Set.of("order.created")));
 
-        List<Subscription> result = adapter.findByClientId("client-1");
+        List<Subscription> result = adapter.findByClientId(CLIENT_1);
 
         assertThat(result).hasSize(2);
-        assertThat(result).allMatch(s -> s.getClientId().equals("client-1"));
+        assertThat(result).allMatch(s -> s.getClientId().equals(CLIENT_1));
     }
 
     @Test
     void findByClientIdAndEventTypeReturnsOnlySubscribedOnesOfTheClient() {
-        adapter.save(Subscription.create("client-1", "https://example.com/a", Set.of("order.created", "order.paid")));
-        adapter.save(Subscription.create("client-2", "https://example.com/b", Set.of("order.paid")));
-        adapter.save(Subscription.create("client-3", "https://example.com/c", Set.of("user.created")));
+        adapter.save(Subscription.create(CLIENT_1, "https://example.com/a", Set.of("order.created", "order.paid")));
+        adapter.save(Subscription.create(CLIENT_2, "https://example.com/b", Set.of("order.paid")));
+        adapter.save(Subscription.create(CLIENT_3, "https://example.com/c", Set.of("user.created")));
 
-        List<Subscription> result = adapter.findByClientIdAndEventType("client-1", "order.paid");
+        List<Subscription> result = adapter.findByClientIdAndEventType(CLIENT_1, "order.paid");
 
         assertThat(result).hasSize(1);
-        assertThat(result).extracting(Subscription::getClientId).containsExactly("client-1");
+        assertThat(result).extracting(Subscription::getClientId).containsExactly(CLIENT_1);
     }
 
     @Test
     void deleteRemovesSubscriptionAndItsEventTypes() {
         Subscription saved = adapter.save(
-                Subscription.create("client-1", "https://example.com/hook", Set.of("order.created", "order.paid")));
+                Subscription.create(CLIENT_1, "https://example.com/hook", Set.of("order.created", "order.paid")));
 
         adapter.deleteById(saved.getId());
 
