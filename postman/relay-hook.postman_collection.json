@@ -349,9 +349,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/internal/subscriptions?clientId={{clientId}}&eventType=order.created",
+              "raw": "{{internalUrl}}/internal/subscriptions?clientId={{clientId}}&eventType=order.created",
               "host": [
-                "{{baseUrl}}"
+                "{{internalUrl}}"
               ],
               "path": [
                 "internal",
@@ -391,9 +391,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/internal/subscriptions/{{subscriptionId}}/signing-secret",
+              "raw": "{{internalUrl}}/internal/subscriptions/{{subscriptionId}}/signing-secret",
               "host": [
-                "{{baseUrl}}"
+                "{{internalUrl}}"
               ],
               "path": [
                 "internal",
@@ -425,9 +425,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/internal/subscriptions/00000000-0000-0000-0000-000000000000/signing-secret",
+              "raw": "{{internalUrl}}/internal/subscriptions/00000000-0000-0000-0000-000000000000/signing-secret",
               "host": [
-                "{{baseUrl}}"
+                "{{internalUrl}}"
               ],
               "path": [
                 "internal",
