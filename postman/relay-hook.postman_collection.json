@@ -118,7 +118,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/internal/subscriptions?eventType=order.created",
+              "raw": "{{baseUrl}}/internal/subscriptions?clientId={{clientId}}&eventType=order.created",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -127,6 +127,10 @@
                 "subscriptions"
               ],
               "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{clientId}}"
+                },
                 {
                   "key": "eventType",
                   "value": "order.created"
