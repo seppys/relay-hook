@@ -1,0 +1,29 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+            response-timeout: 10s
+          routes:
+            - id: auth
+              uri: ${GATEWAY_AUTH_URL:http://localhost:8081}
+              predicates:
+                - Path=/users,/login
+            - id: subscriptions
+              uri: ${GATEWAY_SUBSCRIPTIONS_URL:http://localhost:8083}
+              predicates:
+                - Path=/subscriptions/**
+            - id: ingest
+              uri: ${GATEWAY_INGEST_URL:http://localhost:8082}
+              predicates:
+                - Path=/events/**
+
+jwt:
+  secret: jwt-secret-change-me-at-least-32-bytes-long

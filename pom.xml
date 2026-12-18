@@ -20,6 +20,7 @@
     <java.version>21</java.version>
     <!-- 1.21.4+ talks to Docker 29 (older docker-java is rejected: API too old) -->
     <testcontainers.version>1.21.4</testcontainers.version>
+    <spring-cloud.version>2025.0.0</spring-cloud.version>
   </properties>
 
   <modules>
@@ -28,10 +29,18 @@
     <module>ingest</module>
     <module>dispatcher</module>
     <module>auth</module>
+    <module>gateway</module>
   </modules>
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
       <dependency>
         <groupId>dev.relayhook</groupId>
         <artifactId>contracts</artifactId>
