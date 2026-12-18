@@ -16,3 +16,29 @@ jobs:
           java-version: 21
           cache: maven
       - run: mvn -B verify
+
+  images:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [auth, ingest, subscriptions, dispatcher, gateway]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.service }}/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/relay-hook-${{ matrix.service }}:latest
+            ghcr.io/${{ github.repository_owner }}/relay-hook-${{ matrix.service }}:${{ github.sha }}
