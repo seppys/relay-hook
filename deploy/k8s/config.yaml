@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: relay-hook-config
+  namespace: relay-hook
+data:
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/relayhook
+  SPRING_DATASOURCE_USERNAME: relay
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  DISPATCHER_SUBSCRIPTIONS_BASE_URL: http://subscriptions:8083
+  GATEWAY_AUTH_URL: http://auth:8081
+  GATEWAY_SUBSCRIPTIONS_URL: http://subscriptions:8083
+  GATEWAY_INGEST_URL: http://ingest:8082
